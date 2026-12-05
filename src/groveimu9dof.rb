@@ -4,7 +4,7 @@
 # センサーの生データを読み取り、加速度(g)、角速度(dps)、地磁気(µT)、温度(℃)へ換算する。
 # オフセット補正、角度・クォータニオンの計算、センサーフュージョンは行わない。
 
-class IMU9DOF
+class GroveIMU9DOF
   # 加速度・ジャイロと地磁気センサーのI2Cアドレス
   ICM20600_ADDR = 0x69
   AK09918_ADDR = 0x0c
@@ -37,7 +37,7 @@ class IMU9DOF
   attr_reader :accel_x, :accel_y, :accel_z
   attr_reader :gyro_x, :gyro_y, :gyro_z
   attr_reader :magnet_x, :magnet_y, :magnet_z
-  attr_reader :temperature_c
+  attr_reader :temperature
 
   # I2Cを受け取り、保持する値と2つのセンサーを初期化する
   def initialize(i2c)
@@ -53,16 +53,16 @@ class IMU9DOF
     @raw_magnet_y = 0
     @raw_magnet_z = 0
     @raw_temperature = 0
-    @accel_x_g = 0.0
-    @accel_y_g = 0.0
-    @accel_z_g = 0.0
+    @accel_x = 0.0
+    @accel_y = 0.0
+    @accel_z = 0.0
     @gyro_x = 0.0
     @gyro_y = 0.0
     @gyro_z = 0.0
     @magnet_x = 0.0
     @magnet_y = 0.0
     @magnet_z = 0.0
-    @temperature_c = 0.0
+    @temperature = 0.0
 
     configure_icm20600
     configure_ak09918
@@ -142,7 +142,7 @@ class IMU9DOF
     @gyro_y = @raw_gyro_y / 131.0
     @gyro_z = @raw_gyro_z / 131.0
     # 温度(℃) = 生データ / 326.8 + 25
-    @temperature_c = @raw_temperature / 326.8 + 25.0
+    @temperature = @raw_temperature / 326.8 + 25.0
     true
   end
 
@@ -204,7 +204,7 @@ loop do
     # 地磁気 (µT単位、新しいデータがない場合は前回の値)
     puts "Magnet: X=#{imu.magnet_x}, Y=#{imu.magnet_y}, Z=#{imu.magnet_z} µT"
     # 温度 (℃)
-    puts "Temperature: #{imu.temperature_c} ℃"
+    puts "Temperature: #{imu.temperature} ℃"
   else
     puts "IMU read failed"
   end
