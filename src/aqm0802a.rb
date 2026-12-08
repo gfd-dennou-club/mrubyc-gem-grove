@@ -33,6 +33,15 @@ class AQM0802A
     lcd_write(0x40, a)
   end
 
+  def puts(s)
+    a = Array.new
+    str = s.to_s
+    str.length.times do |n|
+      a.push(str[n].ord)
+    end
+    lcd_write(0x40, a)
+  end
+
 end
 
 =begin
